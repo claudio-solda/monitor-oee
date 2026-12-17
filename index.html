@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Monitor OEE – Solda</title>
+<meta name="claude:search" content="Aplicativo para colar a tabela do Monitor Online do Prodwin (setor de Solda) e entender OEE, Ciclo e Parada de cada máquina contra a meta de OEE. Mostra o que está bom em verde, o que melhorar, ranking de paradas e quanto falta para a meta. Parecido com um painel de OEE industrial.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#eef3fb;--cd:#fff;--tx:#14213d;--mu:#5b6b88;--bl:#1d4ed8;--hd:#1e3a8a;--g:#166534;--gb:#dcfce7;--a:#92400e;--ab:#fef3c7;--r:#991b1b;--rb:#fee2e2;--n:#334155;--nb:#e2e8f0;--bd:#d5deee;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0b1220;--cd:#16213a;--tx:#e8eefc;--mu:#9fb0d0;--bl:#7aa2ff;--hd:#0f2a6b;--g:#86efac;--gb:#14532d;--a:#fcd34d;--ab:#5a3a08;--r:#fca5a5;--rb:#5b1a1a;--n:#cbd5e1;--nb:#27344f;--bd:#2a3a5c}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0b1220;--cd:#16213a;--tx:#e8eefc;--mu:#9fb0d0;--bl:#7aa2ff;--hd:#0f2a6b;--g:#86efac;--gb:#14532d;--a:#fcd34d;--ab:#5a3a08;--r:#fca5a5;--rb:#5b1a1a;--n:#cbd5e1;--nb:#27344f;--bd:#2a3a5c}
+html,body{height:auto}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:var(--hd);color:#fff;padding:14px 16px}header h1{margin:0;font-size:19px}header p{margin:2px 0 0;font-size:12.5px;opacity:.85}
+main{max-width:760px;margin:0 auto;padding:12px}
+.c{background:var(--cd);border:1px solid var(--bd);border-radius:12px;padding:12px;margin-bottom:12px}
+h2{font-size:16px;margin:0 0 8px}textarea{width:100%;min-height:120px;box-sizing:border-box;border:1px solid var(--bd);border-radius:8px;padding:8px;font:12.5px/1.3 ui-monospace,Menlo,monospace;background:var(--bg);color:var(--tx)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center}
+button{border:0;border-radius:8px;padding:10px 14px;font-size:14px;font-weight:600;cursor:pointer;background:var(--bl);color:#fff}button.s{background:var(--nb);color:var(--n)}
+input[type=number]{width:64px;padding:8px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font-size:14px}
+.k{display:grid;grid-template-columns:1fr 1fr;gap:8px}.kc{border-radius:10px;padding:10px;border:1px solid var(--bd)}.kc b{display:block;font-size:24px;line-height:1.1}.kc span{font-size:12px;color:var(--mu)}.kc em{display:block;font-size:12px;font-style:normal;margin-top:3px}
+.ok{background:var(--gb);color:var(--g)}.at{background:var(--ab);color:var(--a)}.ru{background:var(--rb);color:var(--r)}.se{background:var(--nb);color:var(--n)}
+.ok span,.at span,.ru span,.se span{color:inherit;opacity:.85}
+.m{border:1px solid var(--bd);border-radius:10px;padding:9px;margin-bottom:8px}.m .t{display:flex;justify-content:space-between;align-items:center}.m .t b{font-size:16px}
+.ch{font-size:12px;font-weight:700;padding:3px 8px;border-radius:99px}
+.n3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:7px 0;font-size:13px}.n3 div{background:var(--bg);border-radius:8px;padding:5px 7px}.n3 i{display:block;font-style:normal;font-size:11px;color:var(--mu)}
+.bar{height:8px;background:var(--nb);border-radius:6px;position:relative;margin:4px 0 6px}.bar u{display:block;height:100%;border-radius:6px;text-decoration:none}.bar s{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--tx)}
+.d{font-size:13.5px;color:var(--tx)}ul{margin:6px 0;padding-left:20px}li{margin:3px 0}small{color:var(--mu)}
+.f{font-family:ui-monospace,Menlo,monospace;background:var(--bg);padding:6px 8px;border-radius:8px;font-size:13px;margin:6px 0}
+</style></head><body>
+<header><h1>📊 Monitor OEE – Solda</h1><p>Cole a tabela do Monitor Online (Prodwin) e entenda cada número</p></header>
+<main>
+<div class="c"><h2>1. Cole os dados</h2>
+<textarea id="t" placeholder="Copie as linhas do Monitor Online e cole aqui. Cada linha precisa ter a máquina (MS006, CR001, RB001...) e os 4 percentuais: TEEP, OEE, Ciclo e Parada."></textarea>
+<div class="row"><button id="go">Analisar</button><button class="s" id="ex">Exemplo da foto</button><button class="s" id="cl">Limpar</button>
+<label style="margin-left:auto;font-size:13px">Meta OEE % <input type="number" id="meta" min="1" max="100" value="85"></label></div>
+<small>Só entram máquinas da Solda (MS, CR, RB). A Estamparia (PE) é ignorada. A ordem dos percentuais deve ser: TEEP, OEE, Ciclo, Parada.</small></div>
+<div id="out"></div>
+<div class="c"><h2>Como ler os números</h2>
+<div class="d"><b>Parada</b>: % do tempo que a máquina ficou parada. Menor é melhor.<br>
+<b>Ciclo</b>: velocidade comparada ao ciclo padrão. 100% = no padrão; acima = mais rápida (ou ciclo padrão folgado).<br>
+<b>OEE</b>: resultado final do que a máquina entregou. Neste monitor bate com:
+<div class="f">OEE ≈ (100% − Parada) × Ciclo</div>
+<b>TEEP</b>: igual ao OEE, mas contando o tempo todo do calendário (inclui fim de turno e máquina sem programa).</div></div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let META=85;try{META=+localStorage.getItem('meta')||85}catch(e){}
+$('meta').value=META;
+const EX=`MS006	75,37 %	109,57 %	121,03 %	9,46 %
+MS001	91,65 %	104,03 %	135,65 %	22,64 %
+MS003	49,28 %	96,74 %	121,26 %	20,22 %
+MS005	23,74 %	93,76 %	128,70 %	27,14 %
+MS013	71,85 %	93,14 %	105,10 %	11,37 %
+MS011	64,99 %	91,37 %	108,83 %	16,04 %
+MS010	68,83 %	90,66 %	111,14 %	18,31 %
+MS007	68,80 %	87,34 %	111,16 %	21,42 %
+CR001	73,26 %	86,91 %	102,58 %	15,27 %
+MS012	62,07 %	83,16 %	108,57 %	23,39 %
+MS004	31,75 %	73,19 %	105,78 %	30,80 %
+RB001	0,00 %	0,00 %	0,00 %	0,00 %
+MS002	0,00 %	0,00 %	0,00 %	0,00 %
+MS008	0,00 %	0,00 %	0,00 %	0,00 %
+MS014	0,00 %	0,00 %	0,00 %	0,00 %
+TOTAL	51,50 %	92,40 %	113,71 %	18,72 %`;
+const f1=v=>v.toFixed(1).replace('.',',')+'%';
+function parse(tx){const ms=[];let tot=null;
+for(const ln of tx.split(/\r?\n/)){if(/\bPE\d{3}\b/i.test(ln))continue;
+const p=[...ln.matchAll(/(\d+(?:[.,]\d+)?)\s*%/g)].map(x=>parseFloat(x[1].replace(',','.')));if(p.length<4)continue;
+const c=ln.match(/\b(MS|CR|RB)\d{3}\b/i);const o={teep:p[0],oee:p[1],ciclo:p[2],parada:p[3]};
+if(c){o.cod=c[0].toUpperCase();ms.push(o)}else tot=o}
+return{ms,tot}}
+function st(m){if(m.oee===0&&m.ciclo===0)return['se','Sem produção'];if(m.oee>=META)return['ok','Meta atingida'];if(m.oee>=META-10)return['at','Perto da meta'];return['ru','Abaixo da meta']}
+function diag(m){const s=[];if(m.oee===0&&m.ciclo===0)return 'Sem produção neste período. Ver motivo da parada (falta de programa, OP, operador ou material) e liberar a máquina.';
+const pmax=m.ciclo>0?100*(1-META/100/(m.ciclo/100)):0;
+if(m.oee<META){if(m.parada>20)s.push('Parada alta ('+f1(m.parada)+'): atacar os motivos de parada.');if(m.ciclo<100)s.push('Ciclo lento ('+f1(m.ciclo)+'): máquina abaixo do padrão, conferir regulagem e ajuste.');if(m.parada<=20&&m.ciclo>=100)s.push('Pequena perda de parada e ciclo. Ajuste fino.');
+s.push(pmax>0?'Para chegar na meta, a parada precisa ficar em até '+f1(pmax)+' (com o ciclo atual).':'Precisa aumentar o ciclo para chegar na meta.')}
+else{s.push('OEE bom. Mantenha.');if(m.parada>20)s.push('Mas a parada está alta ('+f1(m.parada)+'): o ciclo rápido está compensando.')}
+if(m.ciclo>120)s.push('Ciclo acima de 120%: conferir se o tempo de ciclo padrão cadastrado está certo.');
+const calc=(1-m.parada/100)*m.ciclo;if(m.oee>0&&Math.abs(calc-m.oee)>2)s.push('Obs.: pela conta (100−Parada)×Ciclo daria '+f1(calc)+'. Confira se colou os números certos.');
+return s.join(' ')}
+function run(){META=+$('meta').value||85;try{localStorage.setItem('meta',META)}catch(e){}
+const {ms,tot}=parse($('t').value);const o=$('out');
+if(!ms.length){o.innerHTML='<div class="c ru">Não achei máquinas. Cole linhas com código (MS006, CR001, RB001) e 4 percentuais.</div>';return}
+const run_=ms.filter(m=>!(m.oee===0&&m.ciclo===0));const av=k=>run_.length?run_.reduce((a,m)=>a+m[k],0)/run_.length:0;
+let T=tot,calc=false;if(!T){T={teep:av('teep'),oee:av('oee'),ciclo:av('ciclo'),parada:av('parada')};calc=true}
+const sT=st(T);const sem=ms.filter(m=>st(m)[0]==='se').length,ok=ms.filter(m=>st(m)[0]==='ok').length,ab=ms.length-sem-ok;
+const pm=T.ciclo>0?100*(1-META/100/(T.ciclo/100)):0;const sem100=100-T.parada;
+const pc=T.parada>20?'ru':T.parada>12?'at':'ok';
+let h='<div class="c"><h2>2. Resultado do setor</h2><div class="k">'+
+'<div class="kc '+sT[0]+'"><span>OEE (meta '+META+'%)</span><b>'+f1(T.oee)+'</b><em>'+sT[1]+'</em></div>'+
+'<div class="kc '+(T.ciclo>=100?'ok':'ru')+'"><span>Ciclo</span><b>'+f1(T.ciclo)+'</b><em>'+(T.ciclo>=100?'Mais rápido que o padrão':'Mais lento que o padrão')+'</em></div>'+
+'<div class="kc '+pc+'"><span>Parada</span><b>'+f1(T.parada)+'</b><em>Menor é melhor</em></div>'+
+'<div class="kc se"><span>TEEP</span><b>'+f1(T.teep)+'</b><em>Calendário inteiro</em></div></div>'+
+(calc?'<small>Total não encontrado na colagem: usei a média das máquinas que produziram.</small>':'')+
+'<ul><li>OEE '+(T.oee>=META?'<b>acima</b>':'<b>abaixo</b>')+' da meta em '+f1(Math.abs(T.oee-META)).replace('%',' pontos')+'.</li>'+
+'<li>Máquinas: <b>'+ok+'</b> na meta, <b>'+ab+'</b> abaixo, <b>'+sem+'</b> sem produção.</li>'+
+(T.ciclo>100&&sem100<META?'<li>⚠️ Sem a folga do ciclo (se estivesse em 100%), o OEE seria <b>'+f1(sem100)+'</b>, abaixo da meta. O resultado bom vem da velocidade, não de poucas paradas.</li>':'')+
+(pm>0?'<li>Com o ciclo atual, a parada do setor poderia chegar a até <b>'+f1(pm)+'</b> e ainda bater a meta.</li>':'')+'</ul></div>';
+const srt=[...ms].sort((a,b)=>a.oee-b.oee);
+h+='<div class="c"><h2>3. Máquina por máquina</h2><small>Piores primeiro. A barra mostra o OEE; a linha preta é a meta.</small><div style="height:8px"></div>';
+for(const m of srt){const s=st(m);const col={ok:'var(--g)',at:'var(--a)',ru:'var(--r)',se:'var(--n)'}[s[0]];
+h+='<div class="m"><div class="t"><b>'+m.cod+'</b><span class="ch '+s[0]+'">'+s[1]+'</span></div>'+
+'<div class="bar"><u style="width:'+Math.min(100,m.oee)+'%;background:'+col+'"></u><s style="left:'+Math.min(100,META)+'%"></s></div>'+
+'<div class="n3"><div><i>OEE</i>'+f1(m.oee)+'</div><div><i>Ciclo</i>'+f1(m.ciclo)+'</div><div><i>Parada</i>'+f1(m.parada)+'</div></div>'+
+'<div class="d">'+diag(m)+'</div></div>'}
+h+='</div>';
+const tp=[...run_].sort((a,b)=>b.parada-a.parada).slice(0,5);
+h+='<div class="c"><h2>4. Onde atacar primeiro</h2><ul>'+
+(sem?'<li><b>'+sem+' máquina(s) sem produção</b>: '+ms.filter(m=>st(m)[0]==='se').map(m=>m.cod).join(', ')+'. É a maior perda.</li>':'')+
+(tp.length?'<li><b>Maiores paradas</b>: '+tp.map(m=>m.cod+' ('+f1(m.parada)+')').join(', ')+'.</li>':'')+
+(ms.filter(m=>st(m)[0]==='ru').length?'<li><b>OEE abaixo de '+(META-10)+'%</b>: '+ms.filter(m=>st(m)[0]==='ru').map(m=>m.cod).join(', ')+'.</li>':'')+
+'<li>Olhe a coluna <b>Motivo</b> do Prodwin nas máquinas acima: o motivo que mais repete é onde está o ganho.</li></ul></div>';
+o.innerHTML=h;o.scrollIntoView({behavior:'smooth'})}
+$('go').onclick=run;$('ex').onclick=()=>{$('t').value=EX;run()};$('cl').onclick=()=>{$('t').value='';$('out').innerHTML=''};
+</script></body></html>
